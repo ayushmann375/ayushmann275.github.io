@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fixture Generator</title>
+    <style>
+        /* General Styling */
+        body {
+             font-family: 'Helvetica Neue', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: #333;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-top: 20px;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: #eee;
+        }
+
+        /* Form Styling */
+        #FixtureForm {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            display: inline-block;
+            margin: 20px auto;
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            transition: all 0.3s ease-in-out;
+        }
+
+        @media (max-width: 600px) {
+            #FixtureForm {
+                max-width: 100%;
+                padding: 15px;
+            }
+        }
+
+        #playerContainer {
+            display: flex;
+            justify-content: flex-start;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        #numberedList {
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            text-align: right;
+            margin-right: 10px;
+            line-height: 1.3;
+            margin-top: 20px;
+            width: auto;
+            max-width: 30%;
+            min-width: 15%;
+        }
+
+        #playerNames {
+            font-family: 'Arial', sans-serif;
+            margin: 10px 0;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            resize: none;
+            transition: all 0.3s ease-in-out;
+            line-height: 1.55;
+            width: 65%;
+            min-width: 50%;
+            max-width: 70%;
+            overflow: hidden; /* Prevent scrolling */
+            height: auto; /* Let the height adjust dynamically */
+        }
+
+        #playerNames:focus {
+            border-color: #4facfe;
+            box-shadow: 0 0 8px rgba(79, 172, 254, 0.6);
+        }
+
+        button {
+            background-color: #4facfe;
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #00c6fb;
+            transform: scale(1.05);
+        }
+
+        button:active {
+            transform: scale(1);
+        }
+
+        /* Output Section */
+        #Output {
+            margin: 20px auto;
+            max-width: 80%;
+            text-align: center;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            display: none; /* Initially hidden */
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        table {
+            margin: 20px auto;
+            border-collapse: collapse;
+            width: 90%;
+            overflow-x: auto;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #4facfe;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Fixture Generator</h1>
+    <p>Enter player names below, one per line. Click "Generate Fixtures" to create matchups!</p>
+    <form id="FixtureForm">
+        <div id="playerContainer">
+            <!-- Numbered List of players -->
+            <div id="numberedList"></div>
+            <!-- Textarea for entering player names -->
+            <textarea id="playerNames" placeholder="Enter player names..."></textarea>
+        </div>
+        <button type="submit">Generate Fixtures</button>
+    </form>
+    <div id="Output" class="card"></div>
+    <footer style="position: fixed; bottom: 0; width: 100%; background: linear-gradient(135deg, #4facfe, #00f2fe); color: #fff; text-align: center; padding: 10px;">
+       
+    </footer>
+
+    <script>
+        const textarea = document.getElementById('playerNames');
+        const numberedList = document.getElementById('numberedList');
+        const outputDiv = document.getElementById('Output');
+        const errorMessage = document.createElement('p');
+        errorMessage.style.color = 'red';
+        document.getElementById('FixtureForm').appendChild(errorMessage);
+
+        textarea.addEventListener('input', updateNumberedList);
+
+        function updateNumberedList() {
+            const lines = textarea.value.split('\n').length;
+            numberedList.innerHTML = Array.from({ length: lines }, (_, i) => `${i + 1}.`).join('<br>');
+            adjustTextareaHeight();
+        }
+
+        function adjustTextareaHeight() {
+            textarea.style.height = 'auto';
+            textarea.style.height = `${textarea.scrollHeight}px`;
+        }
+
+        // Validate player names and check for duplicates
+        function validatePlayerNames(names) {
+            const nameCounts = {};
+            const duplicates = [];
+            for (const name of names) {
+                if (nameCounts[name]) {
+                    nameCounts[name]++;
+                    if (nameCounts[name] === 2) {
+                        duplicates.push(name);
+                    }
+                } else {
+                    nameCounts[name] = 1;
+                }
+            }
+            return duplicates;
+        }
+
+        document.getElementById('FixtureForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            errorMessage.textContent = '';  // Clear previous errors
+
+            let teams = textarea.value
+                .split('\n')
+                .map(name => name.trim())
+                .filter(name => name);
+
+            if (teams.length < 2) {
+                errorMessage.textContent = 'You must enter at least 2 valid player names!';
+                return;
+            }
+
+            // Validate for duplicates
+            const duplicates = validatePlayerNames(teams);
+            if (duplicates.length > 0) {
+                errorMessage.textContent = `Duplicate names found: ${duplicates.join(', ')}`;
+                return;
+            }
+
+            const byes = calculateByes(teams.length);
+            for (let i = 0; i < byes; i++) {
+                teams.push("Bye");
+            }
+
+            const fixtures = generateFixtures(teams);
+            displayFixtures(fixtures);
+        });
+
+        function calculateByes(playerCount) {
+            let powerOfTwo = 1;
+            while (powerOfTwo < playerCount) {
+                powerOfTwo *= 2;
+            }
+            return powerOfTwo - playerCount;
+        }
+
+        function generateFixtures(teams) {
+            teams = teams.sort(() => Math.random() - 0.5); // Shuffle players and byes
+            const fixtures = [];
+            while (teams.length > 1) {
+                const match = [teams.pop(), teams.pop()];
+                fixtures.push(match);
+            }
+            return fixtures;
+        }
+
+        function displayFixtures(fixtures) {
+            outputDiv.style.display = 'block';
+            outputDiv.innerHTML = `
+                <h2>Generated Fixtures</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Match Number</th>
+                            <th>Player 1</th>
+                            <th>Player 2</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${fixtures
+                            .map(
+                                (match, index) => `
+                                <tr>
+                                    <td>${index + 1}</td>
+                                    <td>${match[0]}</td>
+                                    <td>${match[1]}</td>
+                                </tr>
+                            `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+        updateNumberedList();
+    </script>
+</body>
+</html>

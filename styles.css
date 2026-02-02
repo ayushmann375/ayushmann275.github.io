@@ -1,0 +1,31 @@
+body{
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding:20px;
+}
+
+form{
+    margin-bottom: 20px;
+}
+
+#output{
+    margin-top: 20px;
+}
+
+h1{
+    text-align: center;
+    font-size: 75px;
+}
+
+#FixtureForm {
+    display: inline-block; /* Ensures form content is inline and centered */
+    text-align: center;
+}
+
+button {
+    display: block; /* Moves button to the next line */
+    margin: 10px auto; /* Centers the button horizontally */
+    padding: 10px 20px;
+    font-size: 16px;
+}
+
